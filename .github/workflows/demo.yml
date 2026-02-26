@@ -1,0 +1,80 @@
+name: Agent SDK Demo
+
+# Runs on every push to main, on demand, and weekly to keep the demo fresh.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * 1" # Every Monday at midnight UTC
+
+# Required for GitHub Pages OIDC deployment
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deployment at a time; don't cancel in-progress runs
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Run Agent & Deploy to Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      # -----------------------------------------------------------------------
+      # 1. Check out the repository
+      # -----------------------------------------------------------------------
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # -----------------------------------------------------------------------
+      # 2. Set up Node.js
+      # -----------------------------------------------------------------------
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # -----------------------------------------------------------------------
+      # 3. Install dependencies
+      # -----------------------------------------------------------------------
+      - name: Install dependencies
+        run: npm install
+
+      # -----------------------------------------------------------------------
+      # 4. Run the Agent SDK demo
+      #
+      #    This executes src/generate-pages.ts which:
+      #      - Calls the Claude Agent SDK with a demo prompt
+      #      - Streams the agent's response (Glob + Read tools)
+      #      - Writes the execution log to pages/index.html
+      #
+      #    If ANTHROPIC_API_KEY is missing the script writes a setup-instructions
+      #    page instead of failing, so GitHub Pages always has something to show.
+      # -----------------------------------------------------------------------
+      - name: Run Agent SDK demo
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npm run generate-pages
+
+      # -----------------------------------------------------------------------
+      # 5. Deploy to GitHub Pages
+      # -----------------------------------------------------------------------
+      - name: Configure Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./pages"
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

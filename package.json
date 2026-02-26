@@ -1,0 +1,17 @@
+{
+  "name": "hello-agent-sdk",
+  "version": "1.0.0",
+  "description": "Hello World demo for the Claude Agent SDK",
+  "scripts": {
+    "start": "npx tsx src/hello.ts",
+    "generate-pages": "npx tsx src/generate-pages.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.0.0"
+  }
+}
