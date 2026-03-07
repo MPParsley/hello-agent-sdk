@@ -4,7 +4,9 @@
   "description": "Hello World demo for the Claude Agent SDK",
   "scripts": {
     "start": "npx tsx src/hello.ts",
-    "generate-pages": "npx tsx src/generate-pages.ts"
+    "graph": "npx tsx src/graph-agent.ts",
+    "generate-pages": "npx tsx src/generate-pages.ts",
+    "generate-graph-pages": "npx tsx src/generate-graph-pages.ts"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "latest"

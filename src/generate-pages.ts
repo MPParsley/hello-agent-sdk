@@ -326,8 +326,8 @@ async function main() {
 
   if (!process.env.ANTHROPIC_API_KEY) {
     console.log("ANTHROPIC_API_KEY not set — writing setup instructions page.");
-    writeFileSync("pages/index.html", buildSetupPage(), "utf-8");
-    console.log("✅ pages/index.html written (setup instructions).");
+    writeFileSync("pages/agent.html", buildSetupPage(), "utf-8");
+    console.log("✅ pages/agent.html written (setup instructions).");
     return;
   }
 
@@ -340,8 +340,8 @@ async function main() {
   console.log("\nGenerating HTML report…");
 
   const html = buildPage(events, new Date());
-  writeFileSync("pages/index.html", html, "utf-8");
-  console.log("✅ pages/index.html written.");
+  writeFileSync("pages/agent.html", html, "utf-8");
+  console.log("✅ pages/agent.html written.");
 }
 
 main().catch((err) => {

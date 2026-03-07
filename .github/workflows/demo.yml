@@ -1,9 +1,9 @@
 name: Agent SDK Demo
 
-# Runs on every push to main, on demand, and weekly to keep the demo fresh.
+# Runs on every push to main or feature branches, on demand, and weekly.
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   workflow_dispatch:
   schedule:
     - cron: "0 0 * * 1" # Every Monday at midnight UTC
@@ -49,15 +49,21 @@ jobs:
         run: npm install
 
       # -----------------------------------------------------------------------
-      # 4. Run the Agent SDK demo
+      # 4a. Run the graph traversal demo (main page: pages/index.html)
       #
-      #    This executes src/generate-pages.ts which:
-      #      - Calls the Claude Agent SDK with a demo prompt
-      #      - Streams the agent's response (Glob + Read tools)
-      #      - Writes the execution log to pages/index.html
+      #     Builds the knowledge graph, runs BFS + DFS, and optionally calls
+      #     the Claude Agent SDK to narrate the traversal via the Read tool.
+      # -----------------------------------------------------------------------
+      - name: Run graph traversal demo
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npm run generate-graph-pages
+
+      # -----------------------------------------------------------------------
+      # 4b. Run the Agent SDK hello-world demo (pages/agent.html)
       #
-      #    If ANTHROPIC_API_KEY is missing the script writes a setup-instructions
-      #    page instead of failing, so GitHub Pages always has something to show.
+      #     If ANTHROPIC_API_KEY is missing the script writes a setup-
+      #     instructions page instead of failing.
       # -----------------------------------------------------------------------
       - name: Run Agent SDK demo
         env:
